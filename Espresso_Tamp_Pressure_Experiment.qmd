@@ -1,0 +1,313 @@
+---
+title: "Does Tamp Pressure Affect Espresso Shot Duration?"
+subtitle: "PSTAT 122: Design and Analysis of Experiments, Spring 2026"
+author: "Chelsea Homans, Grace Mundaden"
+format:
+  html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message =  FALSE)
+knitr::opts_chunk$set(warning =  FALSE)
+knitr::opts_chunk$set(error =  FALSE)
+```
+
+```{r data-setup, include=FALSE}
+tamp <- factor(c("Light","Medium","Firm","Light","Medium","Firm",
+                 "Light","Medium","Firm","Light","Medium","Firm"),
+               levels = c("Light","Medium","Firm"))
+duration <- c(31.67, 33.73, 31.68,
+              40.47, 32.21, 33.40,
+              24.23, 27.32, 26.56,
+              28.54, 27.87, 38.39)
+block <- factor(rep(1:4, each = 3))
+espresso <- data.frame(tamp, block, duration)
+```
+
+# Introduction
+
+Espresso is prepared by forcing pressurized hot water through a tightly packed bed of finely ground coffee. Before extraction begins, a barista uses a handheld tool called a tamper to compress the grounds into a firm, even puck inside the portafilter. This step, known as tamping, controls the density of the coffee bed and determines how much resistance the water encounters during extraction. A denser puck slows the water flow and lengthens the shot, while a looser puck allows water through more quickly.
+
+Shot duration, the total time from when the machine button is pressed to begin the double shot to when the espresso flow completely stops, is a key indicator of extraction quality in espresso preparation, with an ideal target of about 25 to 30 seconds generally recommended for a balanced shot. This experiment investigates whether tamp pressure level, applied by feel as Light, Medium, or Firm, has a statistically significant effect on shot duration (measured in seconds) on the Breville Bambino® Espresso Machine, a popular consumer-grade machine widely used in home settings. Understanding this relationship has practical value for home baristas seeking to replicate the consistency of café-quality espresso shots without specialized pressure-measuring equipment, as the Breville Bambino® represents one of the most common entry points into home espresso brewing.
+
+Research Question: Does the tamp pressure level (applied by feel as Light, Medium, or Firm) have a statistically significant effect on shot duration (measured in seconds)?
+
+# Experimental Design
+
+## Factors and Treatment Structure
+
+The experiment involves one treatment factor and one blocking factor.
+
+- **Treatment factor — Tamp pressure (fixed, 3 levels):** Each shot was tamped at one of three levels defined operationally as: *Light* (minimal downward force, just seating the puck), *Medium* (moderate effort, roughly half of maximum force), and *Firm* (full body weight leaned into the tamper). All shots were pulled on the Breville Bambino® Espresso Machine, which uses an internal pressure-regulating valve to ensure that water is always pushed through the coffee grounds at a consistent 9 bars of pressure, regardless of how tightly the grounds are packed. This means that even if a firmer tamp creates a denser puck, the machine automatically compensates so that the water pressure reaching the coffee remains the same. This factor is treated as **fixed** because we are specifically interested in these three levels, not in generalizing to a wider population of possible pressures.
+
+
+- **Blocking factor — Barista (random, 4 levels):** Each of the four group members previously served as a barista and pulled all three treatment shots. This factor is treated as **random** because our four group members represent a sample from a larger population of potential espresso makers. Different people naturally apply different baseline pressure and technique, making barista identity a known nuisance factor. Blocking on barista removes this person-to-person variability from the error term, yielding a more precise estimate of the tamp pressure effect.
+
+## Response Variable
+
+The response variable is **shot duration** (seconds), defined as the elapsed time from the moment the espresso machine button is pressed to begin the double shot to when the machine stops forcing water through the grounds, indicated by the stopping of the machine's operating noise, and measured using a stopwatch to the nearest 0.01 second. The end time was not recorded at the last visible drip of espresso, as residual dripping after the pump stops is passive and does not reflect active extraction.
+
+## Design Type
+
+This experiment uses a **Randomized Complete Block Design (RCBD)**. The blocking factor is barista, as different individuals naturally apply different baseline pressure and technique when tamping, representing a known source of nuisance variability. By blocking on barista, this person-to-person variability is removed from the error term, yielding a more precise estimate of the tamp pressure (treatment) effect. Each barista (block) pulled all three tamp pressure treatments exactly once, making the design complete. The order of treatments within each block was independently randomized, as described in the Randomization section below. Each treatment level is replicated across all 4 baristas, yielding 4 observations per treatment level. With $a = 3$ treatment levels and $b = 4$ blocks, the total sample size is $N = 3 \times 4 = 12$ observations. The 4 blocks satisfy the recommended guideline of 3-5 blocks for an RCBD, and the error term has $(a-1)(b-1) = 2 \times 3 = 6$ degrees of freedom, providing adequate power to detect meaningful differences in shot duration. The full experiment is feasible within one hour.
+
+The statistical model for the RCBD is given by:
+
+$$y_{ij} = \mu + \tau_i + \beta_j + \epsilon_{ij}, \quad i = 1, 2, 3; \quad j = 1, 2, 3, 4$$
+
+where:
+
+- $\mu$ is the overall mean shot duration across all tamp pressure levels and baristas,
+- $\tau_i$ is the fixed effect of tamp pressure level $i$ (Light, Medium, or Firm), with $\sum_{i=1}^{3} \tau_i = 0$,
+- $\beta_j$ is the random effect of barista $j$ ($j = 1, 2, 3, 4$), representing person-to-person variability in tamping technique and shot pulling, with $\beta_j \overset{iid}{\sim} N(0, \sigma^2_\beta)$,
+- $\epsilon_{ij} \overset{iid}{\sim} N(0, \sigma^2)$ are independent random errors representing all remaining unexplained variability in shot duration.
+
+## Randomization
+
+Within each block (barista), the order in which the three tamp pressure levels were applied was independently randomized using R's `sample()` function prior to the experiment. This prevents any systematic bias from shot order effects such as machine warm-up or barista fatigue from confounding the treatment effect. The full randomization output is included in the Appendix.
+
+## Controlled Variables
+
+The following variables were held constant across all 12 shots to isolate the effect of tamp pressure: coffee bean variety and roast, grind size, espresso machine and portafilter, and grind dose. Each shot used 18 grams of coffee grounds, weighed using a digital scale prior to every pull. Additionally, the same person was responsible for measuring, dosing, and leveling the grounds into the portafilter before every shot, ensuring a consistent and even bed of grounds prior to tamping. Maintaining these constants ensures that any observed differences in shot duration can be attributed to tamp pressure and barista differences alone.
+
+## Sample Size
+
+With $a = 3$ treatment levels and $b = 4$ blocks, the experiment yields $N = 12$ total observations. The error degrees of freedom are $(a-1)(b-1) = 2 \times 3 = 6$, which provides sufficient power to detect meaningful differences in shot duration while remaining feasible to conduct within one hour.
+
+# Data Collection
+
+## Procedure
+
+The experiment was conducted at a private residence in Isla Vista, California, between 9:00 AM and 10:00 AM on May 14, 2026. All 12 shots were pulled consecutively in a single session to minimize machine variability across sessions.
+
+**Preparation:** Prior to the experiment, all coffee beans were ground in a single batch using a burr grinder set to a fine espresso grind, ensuring that all 12 shots used grounds of identical variety, roast, and grind size.
+
+**Dosing and leveling (performed by the same person for all 12 shots):** For each shot, 18 grams of ground coffee were measured into the portafilter using a digital kitchen scale. The portafilter was then tapped gently on a flat surface to settle and level the grounds into an even, flat bed prior to tamping. This step was performed by the same group member (Chelsea) for every shot across all four blocks, ensuring consistency in dose and bed preparation independent of who was tamping.
+
+**Tamping:** The assigned barista for that block then tamped the portafilter according to their randomly assigned treatment order for that block:
+  
+  - *Light:* A gentle downward tap, applying just enough force to lightly seat the puck without compressing it.
+  - *Medium:* Firm but not overbearing pressure, approximating the force a trained barista would typically apply when pulling a standard shot.
+  - *Firm:* Maximum effort, with the barista leaning their full body weight into the tamper.
+
+**Extraction and timing:** The tamped portafilter was twisted into the Breville Bambino® Espresso Machine and the shot button was pressed simultaneously with the start of a stopwatch on an iPhone. The stopwatch was stopped when the machine's operating noise ceased, indicating that the pump had stopped forcing water through the grounds. Any residual dripping after this point was not included in the recorded time, as it represents passive drainage rather than active extraction. The elapsed time was recorded in seconds to two decimal places.
+
+**Repetition:** This full procedure — dosing, leveling, tamping, extracting, and timing — was repeated for each of the three tamp pressure levels within a block, following the randomized treatment order assigned to that barista. The process was then carried out for all four baristas, yielding 12 total observations.
+
+
+## Challenges and Adjustments
+
+Several sources of variability were identified during data collection. First, timing precision was limited by human reaction time, as the stopwatch was started manually at the moment the machine button was pressed and stopped manually upon hearing the machine's operating noise cease. This introduces a small but unavoidable delay at both the start and end of each measurement. Second, defining the exact endpoint of extraction was inherently subjective, as the transition from active pumping to residual dripping is not always instantaneous and required the timer operator to judge when the machine noise had fully stopped. Third, although the same beans were used throughout and ground in a single batch beforehand, the water level in the machine's tank decreased slightly over the course of the 12 shots. While this is not expected to meaningfully affect pump pressure given the Bambino's internal pressure regulation, it represents a minor uncontrolled variable. Finally, although all shots were pulled within a single one-hour session, repeated consecutive use of the machine may have introduced slight mechanical fatigue over time, potentially affecting pump consistency across the later blocks relative to the earlier ones.
+
+
+## Data Presentation
+
+The observed shot durations (in seconds) for each combination of tamp pressure level and barista block are presented in Table 1.
+
+| Tamp Pressure | Block 1 (Barista 1) | Block 2 (Barista 2) | Block 3 (Barista 3) | Block 4 (Barista 4) | Treatment Mean |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| Light | 31.67 | 40.47 | 24.23 | 28.54 | 31.23 |
+| Medium | 33.73 | 32.21 | 27.32 | 27.87 | 30.28 |
+| Firm | 31.68 | 33.40 | 26.56 | 38.39 | 32.51 |
+| **Block Mean** | **32.36** | **35.36** | **26.04** | **31.60** | **31.34** |
+
+: Shot duration (seconds) by tamp pressure and barista block {#tbl-data}
+
+Table 1 reveals notable variability across blocks, with Block 3 producing the shortest shots overall and Block 2 producing the longest. Within each block, no clear directional pattern is immediately apparent across tamp pressure levels. Summary statistics by treatment group are presented in Table 2.
+
+| Tamp Pressure | Mean (seconds) | SD (seconds) |
+|:---|:---:|:---:|
+| Light | 31.23 | 6.88 |
+| Medium | 30.28 | 3.17 |
+| Firm | 32.51 | 4.88 |
+
+: Summary statistics by tamp pressure level {#tbl-summary}
+
+The treatment means are similar across all three tamp pressure levels, ranging from 30.28 seconds (Medium) to 32.51 seconds (Firm). The standard deviations indicate considerable within-treatment variability, particularly for the Light treatment (SD = 6.88 seconds), largely driven by the notably long shot in Block 2 (40.47 seconds). 
+
+```{r summary-stats, echo=FALSE}
+library(dplyr)
+
+espresso %>%
+  group_by(tamp) %>%
+  summarise(
+    Mean = round(mean(duration), 2),
+    SD = round(sd(duration), 2),
+    N = n()
+  )
+```
+
+The summary statistics confirm that treatment group means are closely clustered — Light (31.23s), Medium (30.28s), and Firm (32.51s) — with no tamp level producing a notably faster or slower shot on average. The elevated standard deviation for Light (6.88s) relative to Medium (3.17s) and Firm (4.88s) suggests greater inconsistency in shot duration when minimal tamp pressure is applied, likely driven by the outlying observation of 40.47 seconds recorded in Block 2.
+
+# Analysis
+
+## Exploratory Data
+
+As shown in Table 2 of the Data Presentation section, the treatment group means are closely clustered — Light (31.23s), Medium (30.28s), and Firm (32.51s) — with standard deviations of 6.88s, 3.17s, and 4.88s respectively, suggesting little practical difference in shot duration across tamp pressure levels. Visualizations are shown below to further explore the data structure.
+
+```{r plots, echo=FALSE}
+library(ggplot2)
+
+ggplot(espresso, aes(x = tamp, y = duration, fill = tamp)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c("Light" = "#FFB3BA", "Medium" = "#B5EAD7", "Firm" = "#B5C8F5")) +
+  labs(title = "Shot Duration by Tamp Pressure Level",
+       x = "Tamp Pressure", y = "Shot Duration (seconds)",
+       fill = "Tamp Pressure") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+ggplot(espresso, aes(x = tamp, y = duration, group = block, colour = block)) +
+  geom_line() + geom_point(size = 2) +
+  scale_colour_manual(values = c("1" = "#FFB3BA", "2" = "#B5EAD7", "3" = "#B5C8F5", "4" = "#FFDAC1")) +
+  labs(title = "Profile Plot of Shot Duration by Block",
+       x = "Tamp Pressure", y = "Shot Duration (seconds)", colour = "Block") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+```
+
+The boxplot confirms that the median shot durations across all three tamp pressure levels are similar, with Firm showing a slightly higher median and greater spread than Light and Medium. The elevated variability in the Light treatment is visible through its longer upper whisker, driven by the outlying observation in Block 2. The profile plot reveals considerable block-to-block variability, with lines crossing one another across tamp levels, suggesting no consistent directional trend in shot duration as tamp pressure increases. Notably, Block 2 produced an unusually long Light shot while Block 3 produced the shortest shots overall across all treatments. Together, these visualizations suggest that tamp pressure alone does not produce a systematic effect on shot duration, with barista-to-barista differences appearing to account for more of the observed variability than tamp pressure level.
+
+## Hypothesis Testing
+
+We test whether tamp pressure level has a significant effect on mean shot duration using a two-sided F-test from the RCBD ANOVA. The hypotheses are:
+
+$$H_0: \tau_1 = \tau_2 = \tau_3 = 0 \quad \text{(no effect of tamp pressure on mean shot duration)}$$
+
+$$H_1: \tau_i \neq 0 \text{ for at least one } i$$
+
+We use a significance level of $\alpha = 0.05$.
+
+```{r anova, echo=FALSE}
+model <- aov(duration ~ tamp + block, data = espresso)
+summary(model)
+```
+The ANOVA table partitions the total variability in shot duration into components attributable to tamp pressure, barista block, and residual error. The F-statistic for tamp pressure is $F = 0.279$ with a p-value of $0.766$, which is greater than the significance level of $\alpha = 0.05$. Therefore, we fail to reject $H_0$ and conclude that there is insufficient evidence that tamp pressure level has a statistically significant effect on mean shot duration on the Breville Bambino® Espresso Machine. The block (barista) factor also did not reach significance ($F = 2.539$, $p = 0.153$), though the larger block sum of squares (136.18) relative to the tamp sum of squares (9.98) suggests that person-to-person variability accounts for considerably more variation in shot duration than tamp pressure level does.
+
+A note on the model: the design treats barista as a random block, but the code fits it with `aov()` as a block term. Because each barista pulled each tamp level exactly once, the F-test for tamp pressure is the same whether barista is treated as fixed or random, so this choice does not change the conclusion.
+
+## Model Adequacy Checking
+
+To verify that the assumptions of the RCBD ANOVA model are satisfied, we examine four residual diagnostic plots.
+
+```{r diagnostics, echo=FALSE, fig.width=8, fig.height=8}
+par(mfrow = c(2, 2))
+plot(model)
+```
+
+The **Residuals vs. Fitted** plot shows no clear systematic pattern, suggesting that the assumption of constant variance (homoscedasticity) is reasonably satisfied. The **Normal Q-Q plot** indicates that the residuals follow an approximately normal distribution, with points falling close to the diagonal reference line, supporting the normality assumption. The **Scale-Location plot** shows no strong trend in the spread of residuals across fitted values, further supporting constant variance. The **Residuals vs. Factor Levels plot** shows no obvious dependence of residuals on treatment or block level. Overall, the diagnostic plots do not reveal any serious violations of the ANOVA assumptions, and we conclude that the model is adequate for the data collected in this experiment.
+
+
+# Conclusions
+
+This experiment investigated whether tamp pressure level (Light, Medium, or Firm) has a statistically significant effect on espresso shot duration on the Breville Bambino® Espresso Machine. Using a Randomized Complete Block Design with four baristas serving as blocks, a randomized block ANOVA (tamp pressure plus barista block) yielded no significant effect of tamp pressure on mean shot duration ($F = 0.279$, $p = 0.766$, $\alpha = 0.05$). We therefore fail to reject the null hypothesis and conclude that there is insufficient evidence that tamp pressure level affects shot duration on this machine.
+
+This result is consistent with the Breville Bambino®'s internal pressure regulation system, which uses an overpressure valve (OPV) to maintain a fixed 9-bar extraction pressure regardless of puck density. This mechanical feature may dampen any effect that tamp pressure would otherwise produce on shot flow rate and duration, meaning that even a loosely or firmly tamped puck encounters the same regulated water pressure during extraction.
+
+A practical implication of this finding is that home baristas using the Breville Bambino® may have more flexibility in their tamping technique than traditional espresso thinking suggests, as moderate variations in tamp pressure do not appear to meaningfully affect shot duration on this machine. However, these results should not be generalized beyond the specific conditions of this experiment, including the machine model, grind size, bean variety, and dose used. Future work could investigate whether tamp pressure affects other shot quality indicators such as espresso yield or flavor profile, or whether similar results hold across different consumer-grade espresso machines with varying pressure regulation systems.
+
+## Limitations
+
+Several limitations should be noted. Tamp pressure was applied by feel rather than measured mechanically, introducing within-level variability that may have inflated the residual error. Timing was recorded manually, introducing human reaction time error at both the start and stop of each shot. The small sample size of 12 observations limits statistical power, and results are specific to the Breville Bambino® Espresso Machine, the bean variety, grind size, and dose used; generalizability to other machines or brewing conditions is limited. Future work could use a calibrated tamper to precisely control tamp force, increase the number of barista blocks to improve statistical power, or extend the design to include grind size as a second factor to better understand what variables do drive shot duration on consumer-grade espresso machines.
+
+# References
+
+No external references were cited in this report. All experimental design principles and analytical methods follow course material from PSTAT 122: Design and Analysis of Experiments, Spring 2026, instructor Dr. Ali Abuzaid.
+
+# Appendix: R Code
+
+## Randomization
+
+The following code generates the random treatment order assigned to each barista block prior to the experiment.
+
+```{r randomization-appendix, echo=TRUE, eval=FALSE}
+set.seed(333)
+baristas <- c("Barista 1", "Barista 2", "Barista 3", "Barista 4")
+levels <- c("Light", "Medium", "Firm")
+
+for (b in baristas) {
+  cat(b, ":", sample(levels), "\n")
+}
+```
+
+## Data Setup
+
+The following code constructs the data frame used in all subsequent analyses.
+
+```{r data-setup-appendix, echo=TRUE, eval=FALSE}
+tamp <- factor(c("Light","Medium","Firm","Light","Medium","Firm",
+                 "Light","Medium","Firm","Light","Medium","Firm"),
+               levels = c("Light","Medium","Firm"))
+duration <- c(31.67, 33.73, 31.68,
+              40.47, 32.21, 33.40,
+              24.23, 27.32, 26.56,
+              28.54, 27.87, 38.39)
+block <- factor(rep(1:4, each = 3))
+espresso <- data.frame(tamp, block, duration)
+```
+
+## Summary Statistics
+
+The following code computes the mean, standard deviation, and sample size for each tamp pressure level.
+
+```{r summary-stats-appendix, echo=TRUE, eval=FALSE}
+library(dplyr)
+
+espresso %>%
+  group_by(tamp) %>%
+  summarise(
+    Mean = round(mean(duration), 2),
+    SD = round(sd(duration), 2),
+    N = n()
+  )
+```
+
+## Exploratory Visualizations
+
+The following code produces the boxplot and profile plot shown in the Exploratory Data section.
+
+```{r plots-appendix, echo=TRUE, eval=FALSE}
+library(ggplot2)
+
+ggplot(espresso, aes(x = tamp, y = duration, fill = tamp)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c("Light" = "#FFB3BA", "Medium" = "#B5EAD7", "Firm" = "#B5C8F5")) +
+  labs(title = "Shot Duration by Tamp Pressure Level",
+       x = "Tamp Pressure", y = "Shot Duration (seconds)",
+       fill = "Tamp Pressure") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+ggplot(espresso, aes(x = tamp, y = duration, group = block, colour = block)) +
+  geom_line() + geom_point(size = 2) +
+  scale_colour_manual(values = c("1" = "#FFB3BA", "2" = "#B5EAD7", "3" = "#B5C8F5", "4" = "#FFDAC1")) +
+  labs(title = "Profile Plot of Shot Duration by Block",
+       x = "Tamp Pressure", y = "Shot Duration (seconds)", colour = "Block") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+```
+
+## ANOVA Model
+
+The following code fits the RCBD ANOVA model and produces the ANOVA table. No post-hoc testing was conducted as the F-test did not reach significance.
+
+```{r anova-appendix, echo=TRUE, eval=FALSE}
+model <- aov(duration ~ tamp + block, data = espresso)
+summary(model)
+```
+
+## Model Adequacy Checking
+
+The following code produces residual diagnostic plots used to verify the assumptions of the ANOVA model.
+
+```{r diagnostics-appendix, echo=TRUE, eval=FALSE}
+par(mfrow = c(2, 2))
+plot(model)
+```
