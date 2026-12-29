@@ -2,7 +2,7 @@
 
 Final project for PSTAT 122 (Design and Analysis of Experiments) at UC Santa Barbara, Spring 2026, completed as a group of two.
 
-**[Read the full report](https://YOUR-USERNAME.github.io/REPO-NAME/)**
+**[Read the full report](https://gmundaden.github.io/expresso-tamp-pressure-experiment/)**
 
 ## Overview
 
